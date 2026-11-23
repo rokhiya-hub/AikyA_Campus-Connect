@@ -1,4 +1,4 @@
-# AIKYA — One Campus. Everything Connected.
+# AIKYA — One Campus. Everything Connected .
 
 AIKYA is a campus information application with a React frontend, an Express API,
 MongoDB persistence, Leaflet maps, and an OpenAI-compatible campus assistant.
