@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import AdminCrud from "../components/AdminCrud.jsx";
 import FacultyPortal from "../components/FacultyPortal.jsx";
@@ -31,30 +32,22 @@ function Login() {
     <div className="admin-login-wrap">
       <form className="admin-login" onSubmit={handleSubmit}>
         <h2>Sign in</h2>
-        <p className="muted" style={{ margin: "0 0 4px" }}>Sign in as campus admin, faculty or an approved shop owner.</p>
+        <p className="muted" style={{ margin: "0 0 4px" }}>Sign in as student, faculty, coordinator, campus admin, or shop owner.</p>
 
-        <div className="faculty-role-switch">
-          <button type="button" className={mode === "shop_owner" ? "active" : ""} onClick={() => { setMode("shop_owner"); setError(""); }}>Shop owner</button>
-          <button
-            type="button"
-            className={mode === "admin" ? "active" : ""}
-            onClick={() => { setMode("admin"); setError(""); }}
-          >
-            🛡️ Admin
-          </button>
-          <button
-            type="button"
-            className={mode === "faculty" ? "active" : ""}
-            onClick={() => { setMode("faculty"); setError(""); }}
-          >
-            🎓 Faculty
-          </button>
+        <div className="faculty-role-switch" style={{ flexWrap: "wrap" }}>
+          <button type="button" className={mode === "student" ? "active" : ""} onClick={() => { setMode("student"); setError(""); }}>Student</button>
+          <button type="button" className={mode === "faculty" ? "active" : ""} onClick={() => { setMode("faculty"); setError(""); }}>Faculty</button>
+          <button type="button" className={mode === "coordinator" ? "active" : ""} onClick={() => { setMode("coordinator"); setError(""); }}>Coordinator</button>
+          <button type="button" className={mode === "admin" ? "active" : ""} onClick={() => { setMode("admin"); setError(""); }}>Admin</button>
+          <button type="button" className={mode === "shop_owner" ? "active" : ""} onClick={() => { setMode("shop_owner"); setError(""); }}>Shop</button>
         </div>
 
         <label className="admin-field">
-          <span>{mode === "admin" ? "Admin username" : mode === "shop_owner" ? "Shop-owner email" : "Faculty email"}</span>
+          <span>
+            {mode === "admin" ? "Admin username" : mode === "student" ? "Roll number or student email" : mode === "shop_owner" ? "Shop-owner email" : "Faculty email"}
+          </span>
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus
-            placeholder={mode === "admin" ? "admin" : "you@adityauniversity.in"} />
+            placeholder={mode === "admin" ? "admin" : mode === "student" ? "24B11AI016 or email" : "you@adityauniversity.in"} />
         </label>
         <label className="admin-field">
           <span>Password</span>
@@ -119,6 +112,20 @@ export default function Admin() {
   if (loading) return <div className="admin-page"><p className="muted">Loading...</p></div>;
   if (!user) return <div className="admin-page"><Login /></div>;
   if (user?.role === "faculty") return <div className="admin-page"><FacultyDashboard /></div>;
+  if (user?.role === "student" || user?.role === "coordinator") {
+    return (
+      <div className="admin-page">
+        <header className="admin-header">
+          <h1>{user.role === "student" ? "Student Account" : "Course Coordinator Account"}</h1>
+          <button className="admin-btn" onClick={logout}>Log out</button>
+        </header>
+        <div className="rich-card" style={{ gap: 12 }}>
+          <p style={{ margin: 0 }}>Signed in as <strong>{user.name || user.username}</strong>{user.rollNumber ? ` (${user.rollNumber})` : ""}.</p>
+          <div><Link to="/projects" className="btn btn-primary">Open Projects Workspace</Link></div>
+        </div>
+      </div>
+    );
+  }
   if (user?.role === "shop_owner") return <div className="admin-page"><header className="admin-header"><h1>Shop owner portal</h1><button className="admin-btn" onClick={logout}>Log out</button></header><ShopCatalogEditor owner /></div>;
   if (user?.role !== "admin") return <div className="admin-page"><p>Use the dedicated driver tracking page for device sessions.</p><button className="admin-btn" onClick={logout}>Log out</button></div>;
   return <div className="admin-page"><AdminDashboard /></div>;

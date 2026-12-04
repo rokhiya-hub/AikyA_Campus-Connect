@@ -10,6 +10,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
 const CampusMapPage = lazy(() => import("./pages/CampusMap.jsx"));
 const Faculty = lazy(() => import("./pages/Faculty.jsx"));
 const Departments = lazy(() => import("./pages/Departments.jsx"));
+const Projects = lazy(() => import("./pages/Projects.jsx"));
 const Canteen = lazy(() => import("./pages/Canteen.jsx"));
 const Hostels = lazy(() => import("./pages/Hostels.jsx"));
 const Buses = lazy(() => import("./pages/Buses.jsx"));
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="/map" element={<MapPage />} />
         <Route path="/faculty" element={<AppShell><Faculty /></AppShell>} />
         <Route path="/departments" element={<AppShell><Departments /></AppShell>} />
+        <Route path="/projects" element={<AppShell><Projects /></AppShell>} />
         <Route path="/canteen" element={<AppShell><Canteen /></AppShell>} />
         <Route path="/hostels" element={<AppShell><Hostels /></AppShell>} />
         <Route path="/buses" element={<AppShell><Buses /></AppShell>} />

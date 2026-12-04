@@ -1,7 +1,7 @@
 import { NavLink, Link } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import {
-  Home, Map, Users, Building2, UtensilsCrossed, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles, Bell,
+  Home, Map, Users, Building2, FolderKanban, UtensilsCrossed, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles, Bell,
 } from "lucide-react";
 
 export const NAV_SECTIONS = [
@@ -12,6 +12,7 @@ export const NAV_SECTIONS = [
       { to: "/map", label: "Explore", icon: Map },
       { to: "/faculty", label: "People", icon: Users },
       { to: "/departments", label: "Departments", icon: Building2 },
+      { to: "/projects", label: "Projects", icon: FolderKanban },
     ],
   },
   {
