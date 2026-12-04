@@ -8,6 +8,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seed/seed.js",
+    "seed:projects": "node src/seed/seedProjects.js",
+    "projects:indexes": "node scripts/project-indexes.js",
     "check": "node scripts/check.js",
     "test": "node --test",
     "migrate:buildings": "node scripts/migrate-building-links.js",
