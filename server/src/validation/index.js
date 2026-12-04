@@ -68,7 +68,11 @@ function querySchema(filters = {}) {
 function validateQuery(schema = z.strictObject({})) {
   return (req, res, next) => { try { req.validQuery = parse(schema, req.query); next(); } catch (err) { next(err); } };
 }
-const login = z.strictObject({ username: required.max(254), password: z.string().min(1).max(1024) });
+const login = z.strictObject({
+  username: required.max(254),
+  password: z.string().min(1).max(1024),
+  accountType: z.enum(["admin", "faculty", "coordinator", "student", "shop_owner", "auto"]).optional(),
+});
 const chat = z.strictObject({ message: text(1000).min(1), allowExternalAI: z.boolean().optional().default(false) });
 const timetableBody = z.union([z.strictObject({ timetable, onLeave: z.boolean().optional() }), timetable]);
 module.exports = { z, id, text, shapes, selfFields, parse, recordBody, checkRecord, validateId, querySchema, validateQuery, login, chat, timetableBody };
