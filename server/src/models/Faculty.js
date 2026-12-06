@@ -9,8 +9,6 @@ const facultySchema = new mongoose.Schema({
   locationVerification: { type: require("./verification"), default: () => ({ status: "unverified" }) },
   departmentName: String, designation: String, cabin: String, block: String, floor: String, email: String,
   subjects: [String], onLeave: { type: Boolean, default: false },
-  isCoordinator: { type: Boolean, default: false },
-  coordinatorDepartmentIds: [{ type: mongoose.Schema.Types.ObjectId, ref: "Department" }],
   passwordHash: { type: String, select: false },
   timetable: { type: Map, of: [slotSchema], default: {} },
   teachingWindows: { type: Map, of: [windowSchema], default: undefined },

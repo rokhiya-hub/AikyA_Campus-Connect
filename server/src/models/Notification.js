@@ -2,8 +2,8 @@ const mongoose = require("mongoose");
 const schema = new mongoose.Schema({
   title: { type: String, required: true, maxlength: 160 },
   body: { type: String, required: true, maxlength: 2000 },
-  type: { type: String, enum: ["announcement", "event", "deadline", "project"], required: true },
-  audience: { type: String, enum: ["public", "authenticated", "faculty", "coordinator", "student", "admin", "shop_owner", "recipient"], required: true },
+  type: { type: String, enum: ["announcement", "event", "deadline"], required: true },
+  audience: { type: String, enum: ["public", "authenticated", "faculty", "admin", "shop_owner", "recipient"], required: true },
   recipient: { type: String, maxlength: 100 },
   eventId: { type: mongoose.Schema.Types.ObjectId, ref: "Event" },
   status: { type: String, enum: ["draft", "scheduled", "cancelled"], default: "draft" },

@@ -8,11 +8,8 @@ module.exports = function createRouter({ service, models, audit, limiter }) {
   async function checkAccount(user) {
     if (!user || user.role === "admin") return;
     if (user.role === "driver") throw new HttpError(403, "Device sessions cannot access account notifications");
-    const modelName = user.role === "faculty" || user.role === "coordinator" ? "Faculty" : user.role === "student" ? "Student" : "ShopOwner";
-    const account = models[modelName] ? await models[modelName].findById(user.sub).maxTimeMS(1000) : null;
-    if (!account || (user.role === "shop_owner" && account.status !== "approved") || (user.role === "student" && account.status !== "active")) {
-      throw new HttpError(403, "Account access is unavailable");
-    }
+    const account = await models[user.role === "faculty" ? "Faculty" : "ShopOwner"].findById(user.sub).maxTimeMS(1000);
+    if (!account || user.role === "shop_owner" && account.status !== "approved") throw new HttpError(403, "Account access is unavailable");
   }
   router.get("/", optionalAuth, validateQuery(pageSchema), asyncRoute(async (req, res) => { await checkAccount(req.admin); res.json(await service.list(req.admin, req.validQuery.page, req.validQuery.limit)); }));
   router.get("/push/config", validateQuery(), (req, res) => res.json({ enabled: !!service.config(), publicKey: service.config()?.publicKey || null, audience: "public" }));

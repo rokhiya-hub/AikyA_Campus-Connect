@@ -4,9 +4,9 @@ const { z, text, id, parse } = require("../validation");
 const stamp = z.iso.datetime({ offset: true });
 const bodySchema = z.strictObject({
   title: text(160).min(1), body: text(2000).min(1),
-  type: z.enum(["announcement", "event", "deadline", "project"]),
-  audience: z.enum(["public", "authenticated", "faculty", "coordinator", "student", "admin", "shop_owner", "recipient"]),
-  recipient: z.string().regex(/^(?:admin:[A-Za-z0-9_@. -]{1,80}|(?:faculty|coordinator|student|shop_owner):[a-f0-9]{24})$/).optional(),
+  type: z.enum(["announcement", "event", "deadline"]),
+  audience: z.enum(["public", "authenticated", "faculty", "admin", "shop_owner", "recipient"]),
+  recipient: z.string().regex(/^(?:admin:[A-Za-z0-9_@. -]{1,80}|(?:faculty|shop_owner):[a-f0-9]{24})$/).optional(),
   eventId: id.nullable().optional(),
   status: z.enum(["draft", "scheduled"]),
   scheduledAt: stamp, expiresAt: stamp, occursAt: stamp.nullable().optional(),
