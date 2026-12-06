@@ -55,53 +55,6 @@ async function paged(path, signal) {
   return { data, hasMore: headers.get("X-Has-More") === "true" };
 }
 
-async function uploadMultipart(path, formData) {
-  const headers = {};
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  let res;
-  try {
-    res = await fetch(`${BASE_URL}${path}`, { method: "POST", headers, body: formData });
-  } catch {
-    throw new Error("Cannot reach the campus API. Check that the backend is running.");
-  }
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    const err = new Error(typeof body?.error === "string" ? body.error : `Upload failed (${res.status})`);
-    err.status = res.status;
-    throw err;
-  }
-  return res.json();
-}
-
-async function downloadFile(path, fallbackFilename) {
-  const headers = {};
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  let res;
-  try {
-    res = await fetch(`${BASE_URL}${path}`, { headers });
-  } catch {
-    throw new Error("Cannot reach the campus API to download file.");
-  }
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(typeof body?.error === "string" ? body.error : `Download failed (${res.status})`);
-  }
-  const blob = await res.blob();
-  const disposition = res.headers.get("Content-Disposition") || "";
-  const match = disposition.match(/filename="([^"]+)"/);
-  const filename = match?.[1] || fallbackFilename || "download";
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export const api = {
   notifications: (page = 1, signal) => request(`/notifications?page=${page}&limit=20`, { signal }),
   readNotification: (id, read) => request(`/notifications/${id}/read`, { method: "PUT", body: JSON.stringify({ read }) }),
@@ -141,67 +94,8 @@ export const api = {
 
   // Auth
   login: (username, password, accountType) =>
-    request(accountType === "shop_owner" ? "/auth/shop-owner/login" : "/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ username, password, ...(accountType && accountType !== "shop_owner" ? { accountType } : {}) }),
-    }),
+    request(accountType === "shop_owner" ? "/auth/shop-owner/login" : "/auth/login", { method: "POST", body: JSON.stringify({ username, password }) }),
   me: () => request("/auth/me"),
-
-  // Project Management System
-  projectAdminCatalog: () => request("/projects/admin/catalog"),
-  projectAdminOverview: (params = {}) => {
-    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
-    return request(`/projects/admin/overview${qs.toString() ? `?${qs}` : ""}`);
-  },
-  exportProjectOverview: (params = {}) => {
-    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
-    return downloadFile(`/projects/admin/export${qs.toString() ? `?${qs}` : ""}`, "AIKYA_Academic_Projects_Report.xlsx");
-  },
-  createAcademicYear: (body) => request("/projects/admin/academic-years", { method: "POST", body: JSON.stringify(body) }),
-  createSemester: (body) => request("/projects/admin/semesters", { method: "POST", body: JSON.stringify(body) }),
-  createClassSection: (body) => request("/projects/admin/class-sections", { method: "POST", body: JSON.stringify(body) }),
-  createSubject: (body) => request("/projects/admin/subjects", { method: "POST", body: JSON.stringify(body) }),
-  createStudent: (body) => request("/projects/admin/students", { method: "POST", body: JSON.stringify(body) }),
-  bulkCreateStudents: (body) => request("/projects/admin/students/bulk", { method: "POST", body: JSON.stringify(body) }),
-  updateStudent: (id, body) => request(`/projects/admin/students/${id}`, { method: "PUT", body: JSON.stringify(body) }),
-  createSubjectAssignment: (body) => request("/projects/admin/assignments", { method: "POST", body: JSON.stringify(body) }),
-  setCoordinatorScope: (facultyId, body) => request(`/projects/admin/faculty/${facultyId}/coordinator`, { method: "PUT", body: JSON.stringify(body) }),
-
-  projectFacultyDashboard: () => request("/projects/faculty/dashboard"),
-  projectStudentDashboard: () => request("/projects/student/dashboard"),
-  projectWorkspace: (assignmentId) => request(`/projects/assignments/${assignmentId}/workspace`),
-
-  createProblemStatement: (body) => request("/projects/problem-statements", { method: "POST", body: JSON.stringify(body) }),
-  updateProblemStatement: (id, body) => request(`/projects/problem-statements/${id}`, { method: "PUT", body: JSON.stringify(body) }),
-  deleteProblemStatement: (id) => request(`/projects/problem-statements/${id}`, { method: "DELETE" }),
-
-  createProjectTeam: (body) => request("/projects/teams", { method: "POST", body: JSON.stringify(body) }),
-  getProjectTeam: (id) => request(`/projects/teams/${id}`),
-  inviteToTeam: (teamId, body) => request(`/projects/teams/${teamId}/invite`, { method: "POST", body: JSON.stringify(body) }),
-  respondTeamInvitation: (invId, action) => request(`/projects/invitations/${invId}/respond`, { method: "POST", body: JSON.stringify({ action }) }),
-  selectTeamProblem: (teamId, body) => request(`/projects/teams/${teamId}/select-problem`, { method: "POST", body: JSON.stringify(body) }),
-  reviewTeamProblem: (teamId, body) => request(`/projects/teams/${teamId}/problem-review`, { method: "POST", body: JSON.stringify(body) }),
-  facultyUpdateTeam: (teamId, body) => request(`/projects/teams/${teamId}/faculty`, { method: "PUT", body: JSON.stringify(body) }),
-
-  submitProjectLinks: (teamId, body) => request(`/projects/teams/${teamId}/submissions`, { method: "POST", body: JSON.stringify(body) }),
-  uploadProjectSubmission: (teamId, formData) => uploadMultipart(`/projects/teams/${teamId}/submissions/upload`, formData),
-  updateSubmissionStatus: (subId, body) => request(`/projects/submissions/${subId}/status`, { method: "PUT", body: JSON.stringify(body) }),
-  downloadSubmissionFile: (subId, fileId, filename) => downloadFile(`/projects/submissions/${subId}/files/${fileId}`, filename),
-
-  getReviewConfigs: (assignmentId) => request(`/projects/assignments/${assignmentId}/reviews/config`),
-  updateReviewConfig: (assignmentId, stage, body) => request(`/projects/assignments/${assignmentId}/reviews/config/${stage}`, { method: "PUT", body: JSON.stringify(body) }),
-  getReviewMatrix: (assignmentId) => request(`/projects/assignments/${assignmentId}/reviews/matrix`),
-  createScheduleSlots: (body) => request("/projects/schedules", { method: "POST", body: JSON.stringify(body) }),
-  updateScheduleSlot: (id, body) => request(`/projects/schedules/${id}`, { method: "PUT", body: JSON.stringify(body) }),
-  getTeamReviewDetail: (teamId, stage) => request(`/projects/teams/${teamId}/reviews/${stage}`),
-  saveReviewEvaluation: (teamId, stage, body) => request(`/projects/teams/${teamId}/reviews/${stage}/evaluate`, { method: "PUT", body: JSON.stringify(body) }),
-  saveStudentMarks: (teamId, body) => request(`/projects/teams/${teamId}/marks`, { method: "PUT", body: JSON.stringify(body) }),
-  publishStudentMarks: (teamId, body) => request(`/projects/teams/${teamId}/marks/publish`, { method: "POST", body: JSON.stringify(body) }),
-  exportSubjectMarksheet: (assignmentId, filename) => downloadFile(`/projects/assignments/${assignmentId}/export`, filename || "AIKYA_Marksheet.xlsx"),
-
-  addProjectFeedback: (body) => request("/projects/feedback", { method: "POST", body: JSON.stringify(body) }),
-  createConsultation: (body) => request("/projects/consultations", { method: "POST", body: JSON.stringify(body) }),
-  replyConsultation: (id, body) => request(`/projects/consultations/${id}/reply`, { method: "PUT", body: JSON.stringify(body) }),
 
   // Faculty self-service (timetable + free time)
   getFacultyTimetable: (id) => request(`/faculty/${id}/timetable`),

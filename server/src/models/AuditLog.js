@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
 const schema = new mongoose.Schema({
   actorId: { type: String, required: true },
-  actorRole: { type: String, enum: ["admin", "faculty", "coordinator", "student", "shop_owner", "driver"], required: true },
-  action: { type: String, enum: ["create", "update", "delete", "timetable", "publish", "submit", "evaluate", "schedule", "export"], required: true },
+  actorRole: { type: String, enum: ["admin", "faculty", "shop_owner", "driver"], required: true },
+  action: { type: String, enum: ["create", "update", "delete", "timetable"], required: true },
   resource: { type: String, required: true },
   targetId: String,
   fields: [String],
