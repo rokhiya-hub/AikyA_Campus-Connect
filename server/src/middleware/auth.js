@@ -34,7 +34,7 @@ function requireAuth(req, res, next) {
   } catch {
     return next(new HttpError(401, "Invalid or expired session"));
   }
-  if (!["admin", "faculty", "shop_owner", "driver"].includes(principal.role) || typeof principal.sub !== "string" || !principal.sub ||
+  if (!["admin", "faculty", "coordinator", "student", "shop_owner", "driver"].includes(principal.role) || typeof principal.sub !== "string" || !principal.sub ||
     (principal.role !== "admin" && !/^[a-fA-F0-9]{24}$/.test(principal.sub))) {
     return next(new HttpError(401, "Invalid or expired session"));
   }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import { Menu, Sun, Moon, ChevronLeft, Bell, CalendarDays, Lock, X, Palmtree, ShieldCheck, Map as MapIcon } from "lucide-react";
+import { Menu, Sun, Moon, ChevronLeft, Bell, FolderKanban, LogOut, Palmtree, ShieldCheck, Map as MapIcon } from "lucide-react";
 import GlobalSearch from "./GlobalSearch.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { NAV_SECTIONS } from "./Sidebar.jsx";
 
 const LABEL_MAP = Object.fromEntries(
@@ -23,6 +24,7 @@ function NotificationsBell() {
 }
 function ProfileChip() {
   const { theme, toggle } = useTheme();
+  const { user, logout } = useAuth() || {};
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -38,21 +40,29 @@ function ProfileChip() {
   return (
     <div className="position-relative" style={{ position: "relative" }} ref={ref}>
       <button className="profile-chip" onClick={() => setOpen((o) => !o)} title="Profile" aria-label="Profile">
-        ◈
+        {user?.name ? user.name.trim().charAt(0).toUpperCase() : "◈"}
       </button>
       {open && (
         <div className="profile-pop">
           <div style={{ padding: "10px 12px" }}>
-            <strong style={{ fontSize: 13.5, display: "block" }}>Campus guest</strong>
-            <span className="muted" style={{ fontSize: 11.5 }}>Browse public campus information</span>
+            <strong style={{ fontSize: 13.5, display: "block" }}>{user?.name || user?.username || "Campus guest"}</strong>
+            <span className="muted" style={{ fontSize: 11.5 }}>
+              {user ? `${user.role.replace("_", " ").toUpperCase()}${user.rollNumber ? ` · ${user.rollNumber}` : ""}` : "Browse public campus information"}
+            </span>
           </div>
           <button onClick={toggle}>
             {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
             {theme === "dark" ? "Light mode" : "Dark mode"}
           </button>
-          <Link to="/admin"><ShieldCheck size={15} /> Admin console</Link>
-          <Link to="/map"><MapIcon size={15} /> Explore map</Link>
-          <Link to="/home"><Palmtree size={15} /> Landing page</Link>
+          <Link to="/projects" onClick={() => setOpen(false)}><FolderKanban size={15} /> Projects workspace</Link>
+          <Link to="/admin" onClick={() => setOpen(false)}><ShieldCheck size={15} /> {user ? "Account portal" : "Sign in / Admin"}</Link>
+          <Link to="/map" onClick={() => setOpen(false)}><MapIcon size={15} /> Explore map</Link>
+          <Link to="/home" onClick={() => setOpen(false)}><Palmtree size={15} /> Landing page</Link>
+          {user && logout && (
+            <button onClick={() => { logout(); setOpen(false); }}>
+              <LogOut size={15} /> Sign out
+            </button>
+          )}
         </div>
       )}
     </div>
