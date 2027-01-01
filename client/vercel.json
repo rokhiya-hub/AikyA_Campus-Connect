@@ -1,8 +1,7 @@
 {
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/aditya-drive/.*", "status": 404 },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }

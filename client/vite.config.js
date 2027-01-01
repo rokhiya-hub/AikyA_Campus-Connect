@@ -1,6 +1,13 @@
+import { cp } from "node:fs/promises";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+
+import { serveGame } from "./games/aditya-drive/scripts/static.mjs";
+
+const gameFiles = fileURLToPath(new URL("./games/aditya-drive/dist/", import.meta.url));
+const drivePath = "aditya-drive";
 
 const envDir = fileURLToPath(new URL(".", import.meta.url));
 
@@ -14,7 +21,18 @@ export default defineConfig(({ command, isPreview, mode }) => {
 
   return {
     define: { __AIKYA_DEV_SERVER__: JSON.stringify(isDevServer) },
-    plugins: [react()],
+    plugins: [
+      react(),
+      {
+        name: "aditya-drive",
+        configureServer(server) {
+          server.middlewares.use(server.config.base + drivePath, serveGame);
+        },
+        async writeBundle({ dir }) {
+          await cp(gameFiles, resolve(dir, drivePath), { recursive: true });
+        },
+      },
+    ],
     server: {
       port,
       strictPort: Boolean(AIKYA_DEV_PORT),
