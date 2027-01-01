@@ -86,13 +86,15 @@ function stop(name, group, [ax, az], estimated = false) {
 }
 const [entryX, entryZ] = roadSamples.reduce((south, point) => point[1] > south[1] ? point : south);
 const entry = stop('Southern Approach', 'Landmarks', [entryX, entryZ], true);
+const mappedBuildingNames = new Set(blocks.filter(block => block.name).map(block => block.name));
 export const poi = [
   entry,
   ...blocks.filter(block => block.name).map(block => stop(block.name, block.hostel ? 'Hostels' :
     /canteen|laundry/i.test(block.name) ? 'Campus life' : 'Academic', block.anchor)),
   ...plots.filter(plot => plot.name).map(plot => stop(plot.name,
     plot.kind === 'parking' ? 'Campus life' : plot.kind === 'sport' ? 'Sports' : 'Landmarks', midpoint(plot.polygon[0]))),
-  ...exploreMap.features.filter(feature => feature.geometry.type === 'Point' && feature.properties.name).map(feature =>
+  ...exploreMap.features.filter(feature => feature.geometry.type === 'Point' && feature.properties.name &&
+    !mappedBuildingNames.has(exploreMap.buildings[feature.id]?.name || feature.properties.name)).map(feature =>
     stop(feature.properties.name, /ground/i.test(feature.properties.name) ? 'Sports' :
       feature.properties.amenity === 'food_court' ? 'Campus life' : 'Landmarks', project(feature.geometry.coordinates))),
 ];

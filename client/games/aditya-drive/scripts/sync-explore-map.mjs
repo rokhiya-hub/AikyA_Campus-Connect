@@ -5,7 +5,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const explore = resolve(process.argv[2] || fileURLToPath(new URL("../../../../", import.meta.url)), 'client/src/data');
 const layout = JSON.parse(await readFile(resolve(explore, 'campus-osm.json'), 'utf8'));
 const { indoorBuildings } = await import(pathToFileURL(resolve(explore, 'indoorBuildings.js')).href);
-const buildings = Object.fromEntries(indoorBuildings.flatMap(building => building.mapPlaceIds.map(id => [
+const buildings = Object.fromEntries(indoorBuildings.flatMap(building => [
+  ...building.mapPlaceIds, ...(building.footprintId ? [building.footprintId] : []),
+].map(id => [
   id, { name: building.name, floors: building.floors.length, hostel: building.type === 'hostel' },
 ])));
 
