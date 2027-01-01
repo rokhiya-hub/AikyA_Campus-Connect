@@ -1,0 +1,47 @@
+{
+  "application": "Aditya Drive",
+  "published_version": 2,
+  "source_commit": "a1bfaaaf3ccf93da755ad1c39c57bf1ee522b9ee",
+  "export_package_version": "2.0.0",
+  "export_date": "2026-12-13",
+  "runtime_files_unchanged": true,
+  "runtime_file_count": 23,
+  "runtime_sha256": {
+    "dist/THREE-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+    "dist/archivo-black-LICENSE.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+    "dist/barlow-condensed-LICENSE.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+    "dist/black.woff2": "25f33e61cf995abd6be62931cf03bf427286259177b43618cc410ee0157cfd30",
+    "dist/campus.webp": "73019cf8c2c01d950199be8cbc833335818a3d3a3bd0a736cb2ee150ae2d24b6",
+    "dist/car.js": "c0a7bfa8a20cea264f3b17dada8653a04284cc92064786f2dc3d294d010e8847",
+    "dist/game.js": "5b2e653aa2321665d47286617532e05c9a8e89000da86a79bad5f5205c82d97c",
+    "dist/gpu.js": "4c584bda53e042e4ba0218a9244281c6b954d02cf309773de114a26c310689a8",
+    "dist/index.html": "f7f08239dea78cfd443fccce456ade44a59ecdd7ba34177aebe3d0b53439e10b",
+    "dist/layout.js": "4def76f6599a12a0255c95bee51ac46f799b253df8f388fe34504c74ec8d9ab3",
+    "dist/manrope-LICENSE.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+    "dist/map.js": "cccf0777a993ba892de32dbd9b20a9a59d254e06587b8c9d2dfb50d8212f9c7d",
+    "dist/race.woff2": "32f1f20a0581659cb453205948c8826a28819723130d3466729597ab06ba1037",
+    "dist/render.js": "917f1f91644f80ceaa6a57bda1d33b0b9ce4e5016de5c0d1b367710482232c58",
+    "dist/routes.js": "cbe8bdebf1864df37f026a33660a75c40a98f3599140abd3de335fdd8c009ccb",
+    "dist/sans.woff2": "a30ddcd349703aff7464c34bef3fffdff405ee50c113440d7c8693c02d210972",
+    "dist/scene.wasm": "67d5f37310dc2027405f1dc1ed104ce7ff8961a27bd8ff79469904db532cf868",
+    "dist/sports.js": "9c2d12bbf73b216bb44eac341f7917d819b9fc44962ace1891dae6b46df5867d",
+    "dist/student.js": "aa6daaedaa1bc009f30ee897f02efc8573c8ed7e2a233e29cb7a51db3502dd91",
+    "dist/style.css": "cded2bf581abebc2b61dbd7fe2d05ff59fde04b0ee79196337a55765bd9b0c0b",
+    "dist/three.js": "f7cee3c7533449a1505cc12cb5128b89e3d4fd3d7ea62b05f9f5464a217472ee",
+    "dist/transit.js": "980e52c398c9c066e3537ed63127c47b15e00d7f619bb508c5098165d5633602",
+    "dist/world.js": "3fb5352240e3703ed2ff41577d084c83ab5314b3e66f35c2fa33db87ae7f970e"
+  },
+  "export_additions": [
+    "Vercel static hosting configuration",
+    "Local Node.js preview server",
+    "Package verification command",
+    "Deployment, dependency and storage documentation"
+  ],
+  "verification": {
+    "package_checks": "passed",
+    "all_route_checks": 735,
+    "local_http_runtime_assets": "passed",
+    "live_vercel_deployment": "not performed",
+    "optional_c_rebuild": "not performed; published binary included"
+  }
+}

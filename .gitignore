@@ -12,3 +12,6 @@ build/
 *.log
 *.bak
 .DS_Store
+# The standalone game's dist directory contains its editable source and runtime.
+!client/games/aditya-drive/dist/
+!client/games/aditya-drive/dist/**

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Car, ExternalLink, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 
-const DRIVE_URL = "https://aditya-drive.vercel.app/";
+const DRIVE_URL = import.meta.env.BASE_URL + "aditya-drive/index.html";
 
 const CONTROLS = [
   { key: "WASD", label: "Drive / Walk" },
@@ -95,7 +95,7 @@ export default function AdityaDrive() {
               </span>
             </div>
             <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-              Surampalem · Drive or walk around 27 campus landmarks
+              Surampalem · Drive or walk around campus
             </p>
           </div>
         </div>

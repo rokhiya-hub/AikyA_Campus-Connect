@@ -1,0 +1,21 @@
+{
+  "name": "aditya-drive",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "dependencies": {
+    "three": "0.169.0",
+    "@fontsource/barlow-condensed": "5.2.5",
+    "@fontsource-variable/manrope": "5.2.6",
+    "@fontsource/archivo-black": "5.2.5"
+  },
+  "description": "Aditya University campus driving and walking simulation, portable static Vercel export.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/verify-package.mjs",
+    "check": "node scripts/verify-package.mjs",
+    "test": "node check.mjs",
+    "test:all": "node check.mjs --all"
+  }
+}

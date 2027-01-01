@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#101923">
+<title>Aditya Drive · Surampalem</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%23141e27'/%3E%3Cpath fill='%23ffc227' d='M6 49L37 13H50L57 49H43L39 29L22 49Z'/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.3A9 9 0 0 1 9.8 3.2 9 9 0 1 0 20.7 14.3Z"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5V4ZM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5V4ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="pauseicon" viewBox="0 0 24 24"><path stroke-width="4.4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M19.7 10c0 5-7.7 12-7.7 12S4.3 15 4.3 10a7.7 7.7 0 1 1 15.4 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+<symbol id="closeicon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="mapicon" viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2V5Zm7-2v16m6-14v16"/></symbol>
+<symbol id="look" viewBox="0 0 24 24"><path d="m7 7 2-3h6l2 3h4v13H3V7Z"/><circle cx="12" cy="13" r="4"/></symbol>
+</defs></svg>
+<canvas id="scene" aria-label="3D campus driving game"></canvas>
+<div id="hud">
+ <div class="brand"><div><i></i>ADITYA<span>DRIVE</span></div><small>SURAMPALEM &nbsp;·&nbsp; ANDHRA PRADESH</small></div>
+ <canvas id="compass" width="540" height="96" aria-hidden="true"></canvas>
+ <div class="tools">
+ <button id="time" title="Change time of day (T)" aria-label="Change time of day"><svg><use href="#sun"/></svg><b id="clock">16:30</b></button>
+ <button id="sound" aria-label="Turn on sound" title="Sound (V)"><svg><use href="#muted"/></svg></button>
+ <button id="pause" aria-label="Pause game" title="Pause and settings (Esc)"><svg><use href="#pauseicon"/></svg></button>
+ </div>
+ <div id="nav" hidden><span class="eyebrow" id="navtype">WAYPOINT</span><div id="destination"></div><button id="cancelNav" title="Cancel route"><svg><use href="#closeicon"/></svg></button></div>
+ <div id="miniWrap"><button id="miniButton" title="Open campus map (M)" aria-label="Open campus map"><canvas id="mini" width="448" height="448"></canvas></button>
+ <div id="location"><div class="eyebrow"><svg><use href="#pin"/></svg><span id="zone">Academic</span></div><b id="local">Bill Gates Bhavan</b></div></div>
+ <div id="hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><em id="moveText">Drive</em></span><span><kbd>F</kbd><em id="exitText">Exit car</em></span><span><kbd>C</kbd><em>Camera</em></span><span><kbd>M</kbd><em>Map</em></span></div>
+ <div id="dial"><canvas id="rpm" width="500" height="500"></canvas><div class="readout"><b id="speed">000</b><strong>KM/H</strong><span id="gear">N</span></div></div>
+ <div id="touch"><div class="left"><button data-control="KeyA">‹</button><button data-control="KeyD">›</button></div>
+ <div class="right"><button data-control="KeyS" id="brake">Brake</button><button data-control="KeyW" id="gas">Gas</button></div>
+ <div class="extra"><button id="getOut">Exit car</button><button id="switchCam" aria-label="Switch camera"><svg><use href="#look"/></svg></button></div></div>
+ <div id="toast" role="status"></div>
+</div>
+<div id="overlay" hidden>
+ <section id="menu" hidden>
+ <div class="row"><span class="eyebrow">ADITYA DRIVE</span><button class="close" aria-label="Close pause menu"><svg><use href="#closeicon"/></svg></button></div>
+ <h1>Paused</h1>
+ <button class="primary" id="resume">Resume</button>
+ <div class="twocol"><button id="mapBtn">Campus map</button><button id="tour">Campus run</button>
+ <button id="recover">Back to road</button><button id="restart">Restart drive</button></div>
+ <div id="instructions"><p>Explore the campus or start a timed run through six checkpoints. Watch the gold route on your map.</p>
+ <dl><dt>Drive or walk</dt><dd>WASD / Arrows</dd><dt>Handbrake or jump</dt><dd>Space</dd><dt>Run on foot</dt><dd>Shift</dd><dt>Exit or enter car</dt><dd>F</dd><dt>Camera / look around</dt><dd>C / Drag</dd><dt>Map / recover</dt><dd>M / R</dd><dt>Time / audio / horn</dt><dd>T / V / H</dd></dl></div>
+ <div class="row"><button id="fullscreen">Full screen</button><button id="about">About this map</button></div>
+ <p id="credits" hidden>Campus geometry from AIKYA Explore's saved map. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap contributors</a> (ODbL). Building heights, facade details and arrival points are game estimates.</p>
+ </section>
+ <section id="atlas" hidden>
+ <div class="row"><div><div id="count" class="eyebrow"></div><h1>Campus map</h1><a class="eyebrow" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap contributors</a></div>
+ <button class="close" aria-label="Close campus map"><svg><use href="#closeicon"/></svg></button></div>
+ <div class="atlasBody"><div id="places"><input id="search" type="search" placeholder="Search campus" aria-label="Search campus"><div id="list"></div></div>
+ <div class="mapArea"><canvas id="bigMap" width="1440" height="1440" aria-label="Select a destination. Drag or zoom to explore."></canvas>
+ <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="fit" aria-label="Show full campus"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div></div></div>
+ <div class="mapFoot"><div><div class="eyebrow" id="category"></div><b id="selected"></b></div><button id="route">Set waypoint</button><button id="travel" class="primary">Fast travel</button></div>
+ </section>
+</div>
+<div id="loading"><div><h1>ADITYA <span>DRIVE</span></h1><div class="eyebrow" id="loadText">Loading Surampalem</div><div class="progress"></div></div></div>
+<script type="module" src="./game.js"></script>
+</body></html>
