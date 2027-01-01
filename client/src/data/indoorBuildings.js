@@ -193,6 +193,7 @@ export const indoorBuildings = [{
   id: "dott",
   name: "DOTT",
   mapPlaceIds: ["node/12251987850"],
+  footprintId: "way/1324023963",
   campus: "Aditya · Surampalem",
   floors: [
     floor(0, "Open areas & facilities", [
@@ -230,6 +231,7 @@ export const indoorBuildings = [{
   ["bhaskara-bhavan", "Bhaskara Bhavan", "way/1592662567"],
   ["bill-gates-bhavan", "Bill Gates Bhavan", "way/1324024049"],
   ["kl-rao-bhavan", "KL Rao Bhavan", "way/1592644405"],
+  ["cv-raman-bhavan", "CV Raman Bhavan", "way/1324023949"],
   ["ratan-tata-bhavan", "Ratan Tata Bhavan", "way/1592644404"],
 ].map(([id, name, mapId]) => ({
   id, name,

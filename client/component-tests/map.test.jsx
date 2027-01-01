@@ -383,6 +383,7 @@ test.each([
   ["Bhaskara Bhavan", "Bhaskara Bhavan", "Main gate"],
   ["Bill Gates Bhavan", "Bill Gates Bhavan", "AZIVIKA Cabin"],
   ["K.L. Rao Bhavan", "KL Rao Bhavan", "Seminar Hall"],
+  ["C.V. Raman Bhavan", "CV Raman Bhavan", "Seminar Hall"],
   ["Ratan Tata Bhavan", "Ratan Tata Bhavan", "Examination Center"],
 ])("%s opens its courtyard indoor map from a campus directory search", (directoryName, name, groundRoom) => {
   mockState.data.pois.push({ _id: "academic-block", type: "block", name: directoryName });

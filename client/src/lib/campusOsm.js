@@ -46,7 +46,7 @@ export function featureToPlace(feature) {
   const type = indoor?.type || mappedCategory(tags);
   return {
     _id: `osm:${feature.id}`, osmId: feature.id, type,
-    name: tags.name || tags["name:en"] || (type === "road" ? `Unnamed ${tags.highway === "path" || tags.highway === "footway" ? "path" : "road"}` : tags.building ? "Unnamed building" : "Unnamed mapped place"),
+    name: tags.name || tags["name:en"] || indoor?.name || (type === "road" ? `Unnamed ${tags.highway === "path" || tags.highway === "footway" ? "path" : "road"}` : tags.building ? "Unnamed building" : "Unnamed mapped place"),
     description: [indoor?.name, indoor?.type === "hostel" ? `Hostel ${indoor.name} · ${indoor.name} hostel` : "", tags["alt_name"], tags["name:en"], tags.highway, tags.amenity, tags.leisure, tags.sport].filter(Boolean).join(" · "),
     latitude: (Math.min(...lats) + Math.max(...lats)) / 2,
     longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
@@ -68,9 +68,10 @@ export function withCampusCatalog(directory) {
 // names differ from their campus directory names.
 export function resolveMapPlaces(directory, mapped = mappedPlaces) {
   const byName = new Map(), directoryCounts = new Map();
-  const aliases = new Map();
+  const aliases = new Map(), indoorNames = new Map();
   for (const building of indoorBuildings) {
     for (const place of mapped.filter(place => building.mapPlaceIds.includes(place.osmId))) {
+      indoorNames.set(place.osmId, building.name);
       const sourceName = place.osmTags.name || place.osmTags["name:en"];
       if (sourceName) aliases.set(placeNameKey(sourceName), placeNameKey(building.name));
     }
@@ -80,7 +81,7 @@ export function resolveMapPlaces(directory, mapped = mappedPlaces) {
     return aliases.get(key) || key;
   };
   for (const place of mapped) {
-    const name = place.osmTags.name || place.osmTags["name:en"];
+    const name = indoorNames.get(place.osmId) || place.osmTags.name || place.osmTags["name:en"];
     if (!name) continue;
     const key = matchingKey(name);
     byName.set(key, [...(byName.get(key) || []), place]);

@@ -6,8 +6,9 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const {HOME,MAP}=layout;
 const names = new Set(layout.blocks.map(block => block.name));
-for (const name of ['CV Raman Bhavan','Bhaskara Bhavan','Bill Gates Bhavan','KL Rao Bhavan','Cotton Bhavan',
+for (const name of ['DOTT','CV Raman Bhavan','Bhaskara Bhavan','Bill Gates Bhavan','KL Rao Bhavan','Cotton Bhavan',
  ...Array.from('ABCDEFGH', letter => letter + ' Block')]) assert(names.has(name), 'Missing Explore footprint for '+name);
+assert.equal(layout.blocks.find(block => block.name === 'DOTT').floors, 6);
 const noop=()=>{};
 globalThis.document={createElement:()=>({getContext:()=>new Proxy({getImageData:()=>({data:new Uint8Array(0)})},{get:(a,b)=>a[b]||noop})})};
 const scene=new T.Scene(), world=campus(scene);
