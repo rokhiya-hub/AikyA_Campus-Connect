@@ -273,9 +273,8 @@ export default function CampusMap({ mode = "page", onNavigate, height, hideFulls
   const [routePanelCollapsed, setRoutePanelCollapsed] = useState(false);
   useEffect(() => { setRoutePanelCollapsed(false); }, [routeTarget?._id]);
   const routeGraph = useMemo(() => buildCampusGraph(liveMap.layout), [liveMap.layout]);
-  const dottPlace = useMemo(() => places.find(place => /^dott$/i.test((place.name || "").trim())), [places]);
-  const effectiveStartId = routeStartId === "gps" && !userLoc ? (dottPlace ? String(dottPlace._id) : "gate") : routeStartId;
-  const routeOrigin = effectiveStartId === "gps" ? userLoc : effectiveStartId === "gate" ? (dottPlace || CAMPUS_GATE) : places.find(place => String(place._id) === effectiveStartId);
+  const effectiveStartId = routeStartId === "gps" && !userLoc ? "gate" : routeStartId;
+  const routeOrigin = effectiveStartId === "gps" ? userLoc : effectiveStartId === "gate" ? CAMPUS_GATE : places.find(place => String(place._id) === effectiveStartId);
   const walkingRoute = useMemo(() => routeTarget ? findCampusRoute(routeGraph, routeOrigin, routeTarget, { avoidSteps }) : null, [routeGraph, routeOrigin, routeTarget, avoidSteps]);
   const startPlaces = useMemo(() => places.filter(place => hasCoordinates(place) && place.type !== "road").sort((a, b) => a.name.localeCompare(b.name)), [places]);
   const locating = geo.locating;

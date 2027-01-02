@@ -6,6 +6,7 @@ const overviewNames = new Map([
   ["way/1592644404", "Ratan Tata Bhavan"],
   ["way/1434240681", "Cotton Bhavan"],
   ["way/1592662567", "Bhaskara Bhavan"],
+  ["way/1324023949", "CV Raman Bhavan"],
 ]);
 
 export default function useCampusLayout(mapRef, { layout: campusLayout = savedLayout, visible, labels = true, filter = "all", selectedId, onSelect }) {

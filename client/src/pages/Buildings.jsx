@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Building2, ChevronRight, Layers, MapPin, Navigation, Search, X, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, MapPin, Navigation, Search, X, Info } from "lucide-react";
 import BuildingModel from "../components/indoor/BuildingModel.jsx";
 import FloorPlan from "../components/indoor/FloorPlan.jsx";
+import WalkToBuilding from "../components/indoor/WalkToBuilding.jsx";
+import { useLiveGeolocation } from "../lib/useLiveGeolocation.js";
 import { indoorBuildings, searchableRooms } from "../data/indoorBuildings.js";
 import "../components/indoor/indoor.css";
 
@@ -34,7 +36,7 @@ function Directions({ building, route, level, onFloor, onStop }) {
       <li>Start at the {source.name.toLowerCase()} on {origin.name.toLowerCase()}.</li>
       {origin.level !== target.level && route.startRoom && source.id !== route.transport && <li>Follow the corridor to the {transport}.</li>}
       {origin.level !== target.level && <li>Take the {transport} {target.level > origin.level ? "up" : "down"} to {target.name.toLowerCase()}.</li>}
-      {!alreadyThere && target.layout === "u-shaped" && <li>{destination.passage?.[0] === start.passage[0] ? "Follow this wing’s passage" : "Follow the passage to the cross-corridor" + (destination.passage ? ", then continue into the opposite wing" : "")} to {destination.name}.</li>}
+      {!alreadyThere && target.layout === "u-shaped" && <li>{start.passage && destination.passage && start.passage[0] !== destination.passage[0] ? "Cross the corridor into the opposite wing" : "Follow the highlighted passage"} to {destination.name}.</li>}
       {!alreadyThere && target.layout === "courtyard" && <li>Follow the highlighted corridor around the courtyard to {destination.name}.</li>}
       {!alreadyThere && target.layout !== "u-shaped" && target.layout !== "courtyard" && <li>Enter the common corridor and head {side} toward {destination.name}. {destination.via && "Turn into the restroom passage."}</li>}
       <li>{alreadyThere ? `You are at ${destination.name}.` : `Arrive at the marked doorway for ${destination.name}.`}</li>
@@ -50,59 +52,81 @@ function BuildingExplorer({ building }) {
   const [origin, setOrigin] = useState(0);
   const hostel = building.type === "hostel";
   const sameFloor = building.floors[0].layout === "courtyard" && !hostel;
-  const connections = hostel ? building.floors.find(floor => floor.level === origin).rooms
-    : sameFloor ? (selected?.floor || building.floors[0]).rooms
-    : building.floors[0].rooms.filter(room => ["stairs", "lift"].includes(room.type));
-  const [transport, setTransport] = useState(sameFloor || hostel ? "main-gate" : connections[0].id);
+  const originFloor = sameFloor ? (selected?.floor || building.floors[0]) : building.floors.find(floor => floor.level === origin);
+  const connections = originFloor.rooms;
+  const [transport, setTransport] = useState(sameFloor || hostel ? "main-gate" : connections.find(room => room.type === "stairs").id);
   const startId = connections.some(room => room.id === transport) ? transport : connections[0].id;
   const [route, setRoute] = useState(null);
+  const geo = useLiveGeolocation();
+  const [inside, setInside] = useState(false);
+  const destinationPanel = useRef(null);
+  useEffect(() => {
+    if (selected) destinationPanel.current?.scrollIntoView?.({ block: "start" });
+  }, [selected]);
+  const clearDestination = () => {
+    geo.stop();
+    setSelected(null);
+    setInside(false);
+    setRoute(null);
+  };
   const floor = building.floors.find(floor => floor.level === level);
   const selectFloor = (nextLevel) => {
     setLevel(nextLevel);
-    if (!route) setSelected(null);
   };
   const selectRoom = (nextFloor, room) => {
     setSelected({ floor: nextFloor, room });
     setLevel(nextFloor.level);
     setRoute(null);
+    if (!inside && !geo.tracking && !geo.locating) geo.locate();
   };
   const startRoute = () => {
+    geo.stop();
+    setInside(true);
+    const startRoom = connections.find(room => room.id === startId);
+    const transfer = ["lift", "stairs"].includes(startRoom.type) ? startRoom :
+      connections.find(room => room.type === "stairs" && room.passage?.[0] === startRoom.passage?.[0]) ||
+      connections.find(room => room.type === "stairs");
     setRoute({
-      origin: sameFloor ? selected.floor.level : origin,
-      transport: hostel && origin !== selected.floor.level ? "stairs" : startId,
-      ...(hostel ? { startRoom: startId } : {}),
+      origin: originFloor.level,
+      transport: originFloor.level === selected.floor.level ? startId : transfer.id,
+      startRoom: startId,
       destination: selected,
     });
     setLevel(selected.floor.level);
   };
   return <>
-    <div className="indoor-tools"><RoomSearch building={building} onSelect={selectRoom} /><span className="indoor-availability"><span /> Indoor map available</span></div>
+    <header className="indoor-page-heading">
+      <h1>{building.name}</h1>
+      <RoomSearch building={building} onSelect={selectRoom} />
+    </header>
     <div className="indoor-explorer-grid">
-      <section className="indoor-model-panel" aria-label="Building floors">
-        <div className="indoor-panel-heading"><div><span className="indoor-kicker"><Building2 size={14} /> Building explorer</span><h2>{building.name}</h2><p>Ground + {building.floors.length - 1} floors</p></div><Layers size={23} /></div>
-        <BuildingModel building={building} level={level} onSelect={selectFloor} />
-        <div className="indoor-model-selected"><span className="indoor-level-chip">{floor.label}</span><div><strong>{floor.name}</strong><small>{floor.description}</small></div></div>
-      </section>
       <section className="indoor-map-panel" aria-label="Interactive floor map">
         <div className="indoor-map-heading"><div><h2>{floor.name}</h2><p>{floor.description}</p></div>
           <div className="indoor-floor-tabs" aria-label="Select floor">{building.floors.map(item => <button type="button" key={item.level} aria-label={`View ${item.name}`} aria-pressed={item.level === level} onClick={() => selectFloor(item.level)}>{item.label}</button>)}</div>
         </div>
         <FloorPlan floor={floor} selected={selected} onSelect={selectRoom} route={route} />
-        <div className="indoor-destination" aria-live="polite">
+        <div ref={destinationPanel} className="indoor-destination" aria-live="polite">
           <div className="indoor-destination-icon"><MapPin size={24} /></div>
           <div className="indoor-destination-name"><strong>{selected ? selected.room.name : "Choose a destination"}</strong><small>{selected ? `${selected.floor.name} · ${building.name}` : "Select a room on the map or search above."}</small></div>
-          {selected && <button type="button" className="indoor-clear" aria-label="Clear destination" onClick={() => { setSelected(null); setRoute(null); }}><X size={18} /></button>}
+          {selected && <button type="button" className="indoor-clear" aria-label="Clear destination" onClick={clearDestination}><X size={18} /></button>}
         </div>
-        {selected && <div className="indoor-route-controls">
-          {!sameFloor && <label>Starting floor<select value={origin} onChange={event => { setOrigin(Number(event.target.value)); if (hostel) setTransport(event.target.value === "0" ? "main-gate" : "stairs"); setRoute(null); }}>{building.floors.map(item => <option value={item.level} key={item.level}>{item.name}</option>)}</select></label>}
-          <label>Start at<select value={startId} onChange={event => { setTransport(event.target.value); setRoute(null); }}>{connections.map(room => <option value={room.id} key={room.id}>{room.id === "stairs" && !hostel ? "Central staircase" : room.name}</option>)}</select></label>
+        {selected && !inside && <WalkToBuilding building={building} geo={geo} onInside={() => { geo.stop(); setInside(true); }} />}
+        {selected && (inside || geo.error) && <>
+        <p className="indoor-note">Inside {building.name}, confirm the floor and landmark you can see. GPS cannot identify your indoor floor.</p>
+        <div className="indoor-route-controls">
+          {!sameFloor && <label>Starting floor<select aria-label="Starting floor" value={origin} onChange={event => { setOrigin(Number(event.target.value)); if (hostel) setTransport(event.target.value === "0" ? "main-gate" : "stairs"); setRoute(null); }}>{building.floors.map(item => <option value={item.level} key={item.level}>{item.name}</option>)}</select></label>}
+          <label>Start at<select aria-label="Start at" value={startId} onChange={event => { setTransport(event.target.value); setRoute(null); }}>{connections.map(room => <option value={room.id} key={room.id}>{room.id === "stairs" && !hostel ? "Central staircase" : room.name}</option>)}</select></label>
           <button className="indoor-primary" type="button" onClick={startRoute}><Navigation size={17} /> {route ? "Show route" : "Start navigation"} <ArrowRight size={17} /></button>
-        </div>}
-        {sameFloor && selected && <p className="indoor-note"><Info size={16} /> Routes start on {selected.floor.name.toLowerCase()}. Stair and lift locations are pending confirmation.</p>}
-        {route && <Directions building={building} route={route} level={level} onFloor={setLevel} onStop={() => setRoute(null)} />}
+        </div></>}
+        {sameFloor && selected && <p className="indoor-note"><Info size={16} /> Indoor directions begin on {selected.floor.name.toLowerCase()}. Follow building signs to that floor. Stair and lift locations are pending confirmation.</p>}
+        {route && <Directions building={building} route={route} level={level} onFloor={setLevel} onStop={clearDestination} />}
+      </section>
+      <section className="indoor-model-panel" aria-labelledby="indoor-model-heading">
+        <h2 id="indoor-model-heading">Building model</h2>
+        <BuildingModel building={building} level={level} onSelect={selectFloor} />
       </section>
     </div>
-    <p className="indoor-note"><Info size={16} /> Schematic floor plans based on the supplied layout. Door positions and dimensions are approximate. Directions use your selected starting point.</p>
+    <p className="indoor-note"><Info size={16} /> Floor plans are approximate. Furniture and landscaping are illustrative. Directions start from your selected location.</p>
   </>;
 }
 
@@ -113,10 +137,8 @@ export default function Buildings() {
   return <div className="indoor-page">
     <nav className="indoor-map-links" aria-label="Campus navigation">
       <Link className="indoor-back" to="/map"><ArrowLeft size={15} /> Campus map</Link>
-      <Link className="indoor-back" to={`/map?route=${encodeURIComponent('osm:' + building.mapPlaceIds[0])}`}><Navigation size={15} /> Walking directions to {building.name}</Link>
+      <Link className="indoor-back" to={`/map?route=${encodeURIComponent('osm:' + building.mapPlaceIds[0])}`} aria-label={`Walking directions to ${building.name}`}><Navigation size={15} /> Walking directions</Link>
     </nav>
-    <header className="indoor-page-heading"><div><span className="indoor-kicker"><MapPin size={14} /> {building.campus}</span><h1>Explore every floor</h1><p>Find your classroom, hall or facility with AIKYA Spaces.</p></div>
-    </header>
     <BuildingExplorer key={building.id} building={building} />
   </div>;
 }

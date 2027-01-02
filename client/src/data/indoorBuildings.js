@@ -291,7 +291,7 @@ export function roomRoute(floor, destination, transport) {
   if (destination.id === transport) return [start];
   if (floor.layout === "courtyard") return courtyardRoute(stair, destination);
   if (floor.layout === "u-shaped") {
-    const from = stair.passage;
+    const from = stair.passage || start;
     const to = destination.passage || end;
     const points = [start, from];
     if (from[0] !== to[0]) points.push([from[0], crossCorridorY], [to[0], crossCorridorY]);
@@ -300,7 +300,8 @@ export function roomRoute(floor, destination, transport) {
     return points.filter((point, i) => !i || point[0] !== points[i-1][0] || point[1] !== points[i-1][1]);
   }
   const approach = destination.via || end;
-  return [start, [start[0], CORRIDOR_Y], [approach[0], CORRIDOR_Y],
+  const exit = stair.via || start;
+  return [start, ...(stair.via ? [exit] : []), [exit[0], CORRIDOR_Y], [approach[0], CORRIDOR_Y],
     ...(destination.via ? [approach] : []), end];
 }
 
